@@ -21,7 +21,7 @@ class TransaksiKeluarController extends Controller
                 $q->whereHas('barang', function($qBarang) use ($search) {
                     $qBarang->where('nama_barang', 'like', '%' . $search . '%');
                 })->orWhere('penerima', 'like', '%' . $search . '%')
-                  ->orWhere('keterangan', 'like', '%' . $search . '%'); // Tambahan agar keterangan bisa dicari
+                  ->orWhere('keterangan', 'like', '%' . $search . '%');
             });
         }
 
@@ -67,13 +67,13 @@ class TransaksiKeluarController extends Controller
                 'jumlah_keluar' => $request->jumlah_keluar,
                 'tanggal_keluar' => $request->tanggal_keluar,
                 'penerima' => $request->tujuan, 
-                'keterangan' => $request->keterangan, // Menyimpan keterangan dari form
+                'keterangan' => $request->keterangan,
             ]);
 
             // 5. KURANGI STOK DI TABEL BARANG 
             $barang->decrement('stok', $request->jumlah_keluar);
 
-            // 6. CATAT DI LOG AKTIVITAS (Memisahkan Aksi dan Keterangan)
+            // 6. CATAT DI LOG AKTIVITAS
             if(class_exists('\App\Models\LogAktivitas')) {
                 LogAktivitas::create([
                     'user_id' => auth()->id(),
@@ -93,9 +93,22 @@ class TransaksiKeluarController extends Controller
         }
     }
 
+    // FUNGSI CETAK: DIUBAH MENJADI AUTO DOWNLOAD MS WORD (.DOC)
     public function cetak($id)
     {
         $transaksi = TransaksiKeluar::with('barang')->findOrFail($id);
-        return view('barang-keluar.cetak', compact('transaksi'));
+        
+        // 1. Render konten view Blade menjadi string HTML murni
+        $htmlOutput = view('barang-keluar.cetak', compact('transaksi'))->render();
+        
+        // 2. Buat nama file dinamis agar rapi (Contoh: Tanda_Terima_umpeg_08-05-2026.doc)
+        $namaPenerimaClean = str_replace([' ', '/', '\\', ':', '*', '?', '"', '<', '>', '|'], '_', $transaksi->penerima);
+        $fileName = "Tanda_Terima_" . $namaPenerimaClean . "_" . date('d-m-Y', strtotime($transaksi->tanggal_keluar)) . ".doc";
+        
+        // 3. Kembalikan response berupa file Word dengan menyisipkan Header HTTP khusus
+        return response($htmlOutput)
+            ->header('Content-Type', 'application/vnd.ms-word')
+            ->header('Content-Disposition', 'attachment; filename="' . $fileName . '"')
+            ->header('Cache-Control', 'private, max-age=0, must-revalidate');
     }
 }

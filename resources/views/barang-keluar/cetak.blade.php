@@ -6,9 +6,14 @@
     <title>Tanda Terima ATK - {{ $transaksi->penerima }}</title>
     <style>
         body { font-family: 'Times New Roman', Times, serif; color: #000; line-height: 1.5; padding: 20px; max-width: 800px; margin: auto; }
-        .header { text-align: center; border-bottom: 3px solid #000; padding-bottom: 15px; margin-bottom: 30px; }
-        .header h1 { margin: 0; font-size: 22px; text-transform: uppercase; font-weight: bold; }
-        .header p { margin: 5px 0 0 0; font-size: 14px; }
+        
+        /* CSS Khusus untuk KOP Surat */
+        .kop-surat { width: 100%; margin-bottom: 10px; }
+        .kop-surat td { vertical-align: middle; }
+        .teks-kop { text-align: center; line-height: 1.2; }
+        .garis-kop { border: none; border-top: 3px solid black; border-bottom: 1px solid black; height: 2px; margin-bottom: 30px; }
+        
+        /* CSS Konten Dokumen */
         .title { text-align: center; font-weight: bold; font-size: 18px; margin-bottom: 30px; text-decoration: underline; }
         .info-table { width: 100%; margin-bottom: 20px; font-size: 15px; }
         .info-table td { padding: 5px 0; vertical-align: top; }
@@ -17,28 +22,26 @@
         .item-table th, .item-table td { border: 1px solid #000; padding: 10px; text-align: left; }
         .item-table th { background-color: #f0f0f0; text-align: center; }
         .signatures { width: 100%; margin-top: 50px; font-size: 15px; }
-        .signatures td { border: none; text-align: center; width: 50%; padding-top: 80px; vertical-align: bottom; }
-        .sign-name { font-weight: bold; text-decoration: underline; margin-top: 80px; }
-        
-        /* Pengaturan Kertas Print */
-        @media print {
-            @page { size: A4 portrait; margin: 20mm; }
-            body { padding: 0; }
-            .no-print { display: none; }
-        }
+        .signatures td { border: none; text-align: center; width: 50%; padding-top: 50px; vertical-align: bottom; }
+        .sign-name { font-weight: bold; text-decoration: underline; margin-top: 70px; }
     </style>
 </head>
-<body onload="window.print()">
+<body>
     
-    <div class="no-print" style="margin-bottom: 20px; text-align: right;">
-        <button onclick="window.print()" style="padding: 10px 20px; background: #2c3e50; color: #fff; border: none; cursor: pointer; border-radius: 5px; font-weight: bold;">🖨️ Cetak Dokumen</button>
-    </div>
-
-    <div class="header">
-        <h1>DINAS KESEHATAN</h1>
-        <p>Jl. Contoh Alamat Dinas No. 123, Kabupaten/Kota</p>
-        <p>Sistem Manajemen Alat Tulis Kantor (ATK)</p>
-    </div>
+    <table class="kop-surat">
+        <tr>
+            <td style="width: 15%; text-align: left;">
+                <img src="{{ asset('images/logo_pemkab.png') }}" width="95" alt="Logo Kabupaten Batang">
+            </td>
+            <td style="width: 85%;" class="teks-kop">
+                <div style="font-size: 18px;">PEMERINTAH KABUPATEN BATANG</div>
+                <div style="font-size: 24px; font-weight: bold;">DINAS KESEHATAN</div>
+                <div style="font-size: 14px;">Jalan Jenderal Sudirman Nomor 417 Batang 51214</div>
+                <div style="font-size: 14px;">Laman dinkes@batangkab.go.id, https://dinkes.batangkab.go.id/</div>
+            </td>
+        </tr>
+    </table>
+    <hr class="garis-kop">
 
     <div class="title">
         BERITA ACARA SERAH TERIMA BARANG / ATK
@@ -61,12 +64,12 @@
 
     <p>Telah diserahkan barang/alat tulis kantor dengan rincian sebagai berikut:</p>
 
-    <table class="item-table">
+    <table class="item-table" border="1" cellspacing="0" cellpadding="8">
         <thead>
             <tr>
-                <th style="width: 50px;">No</th>
+                <th style="width: 50px; text-align: center;">No</th>
                 <th>Nama Barang / ATK</th>
-                <th style="width: 150px;">Jumlah Diambil</th>
+                <th style="width: 150px; text-align: center;">Jumlah Diambil</th>
             </tr>
         </thead>
         <tbody>
